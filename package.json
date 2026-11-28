@@ -1,0 +1,2 @@
+{ "name": "zeta-spacing", "version": "1.0.0", "type": "module", "private": true,
+  "description": "Real Riemann zeta zeros vs random-matrix (GUE) eigenvalue spacings" }

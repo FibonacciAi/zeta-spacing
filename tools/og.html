@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face { font-family: Bricolage; src: url(../fonts/bricolage.woff2); font-weight: 200 800; }
+@font-face { font-family: Newsreader; src: url(../fonts/newsreader.woff2); font-weight: 200 800; }
+html,body{margin:0;background:#1230a0}
+canvas{display:block;width:1200px;height:630px}
+</style>
+<canvas id="c" width="1200" height="630"></canvas>
+<script type="module">
+import * as C from '../core.js';
+await document.fonts.load('800 60px Bricolage'); await document.fonts.load('400 24px Newsreader'); await document.fonts.load('600 18px Bricolage');
+const man = await (await fetch('../data/manifest.json')).json();
+const buf = await (await fetch('../data/first.bin')).arrayBuffer();
+const z = C.unfoldAbsolute(C.decodeOrdinates(buf, man.first.first), 100000);
+const r = C.rng(20261128);
+const g = C.gueUnfoldedPoints(1500, r).points, p = C.poissonPoints(2600, r);
+const ctx = document.getElementById('c').getContext('2d');
+ctx.fillStyle = '#1230a0'; ctx.fillRect(0, 0, 1200, 630);
+ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
+ctx.font = '800 76px Bricolage'; ctx.fillText("Zeta's zeros repel", 60, 128); ctx.fillText('each other.', 60, 208);
+ctx.font = '400 28px Newsreader'; ctx.fillStyle = '#dfe6ff';
+ctx.fillText('Real Riemann zeros vs a random matrix vs random points.', 60, 262);
+const rows = [['Real zeta zeros', '#fff', z, z[60000] + 3], ['Random matrix (GUE)', '#a9bcff', g, g[0] + 40], ['Random points', '#ffa042', p, 120]];
+const k = 30;
+rows.forEach(([name, col, pts, u0], i) => {
+  const y0 = 300 + i * 92, base = y0 + 78;
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(0, base + 1, 1200, 2);
+  ctx.fillStyle = '#fff'; ctx.font = '600 20px Bricolage'; ctx.fillText(name, 60, y0 + 18);
+  const xs = []; for (const v of pts) { if (v >= u0 && v < u0 + 1200 / k + 1) xs.push((v - u0) * k); }
+  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); xs.forEach((x) => { ctx.moveTo(x, base - 54); ctx.lineTo(x, base); }); ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let j = 1; j < xs.length; j++) if ((xs[j] - xs[j - 1]) / k < 0.25) { const a = xs[j - 1], b = xs[j], by = base + 10; ctx.moveTo(a, by - 5); ctx.lineTo(a, by); ctx.lineTo(b, by); ctx.lineTo(b, by - 5); }
+  ctx.stroke();
+});
+ctx.fillStyle = '#c9d4ff'; ctx.font = '500 20px Bricolage'; ctx.textAlign = 'right';
+ctx.fillText('Evidence, not a proof · fibonacciai.github.io/zeta-spacing', 1140, 600);
+document.body.dataset.done = '1';
+</script>

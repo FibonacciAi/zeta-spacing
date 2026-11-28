@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeta's zeros repel each other, the way quantum energy levels do</title>
+<meta name="description" content="Real Riemann zeta zeros from Odlyzko's tables, set against random-matrix eigenvalues and random points. The Montgomery–Dyson connection, with the data in front of you.">
+<meta name="theme-color" content="#1230a0">
+<link rel="canonical" href="https://fibonacciai.github.io/zeta-spacing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zeta's zeros repel each other, the way quantum energy levels do">
+<meta property="og:description" content="Real zeta zeros vs random-matrix eigenvalues vs random points. Slide from 100 zeros to 100,000 and watch the pattern appear. Evidence, not a proof.">
+<meta property="og:url" content="https://fibonacciai.github.io/zeta-spacing/">
+<meta property="og:image" content="https://fibonacciai.github.io/zeta-spacing/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three number lines: real zeta zeros and random-matrix eigenvalues are evenly spaced, random points clump.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zeta's zeros repel each other, the way quantum energy levels do">
+<meta name="twitter:description" content="Real zeta zeros vs random-matrix eigenvalues vs random points. Evidence, not a proof.">
+<meta name="twitter:image" content="https://fibonacciai.github.io/zeta-spacing/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231230a0'/%3E%3Cpath d='M6 9v14M12 9v14M19 9v14M26 9v14' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/first.bin" as="fetch" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <nav class="bar" aria-label="Page">
+      <span class="mark">Zeta spacing</span>
+      <a href="#method">Data and method</a>
+    </nav>
+    <h1>Zeta's zeros repel each other, the way quantum energy levels do.</h1>
+    <p class="lede">The zeros of the Riemann zeta function hide the pattern of the primes. In 1972 Hugh Montgomery found how they space out. Over tea, Freeman Dyson said he had seen that exact pattern before, in the random-matrix models physicists use for the energy levels of heavy nuclei. This page uses the real zeros, so you can check.</p>
+  </div>
+  <div class="strip" id="strip">
+    <canvas id="stripCanvas" role="img" aria-label="Three number lines scrolling past. Real zeta zeros and random-matrix eigenvalues are evenly spaced. Random points clump together."></canvas>
+  </div>
+  <div class="wrap strip-ui">
+    <div class="listen" role="group" aria-label="Listen to a row">
+      <button type="button" id="listenBtn" class="btn btn-light" aria-pressed="false">Listen</button>
+      <div class="seg seg-light" id="listenRows" role="radiogroup" aria-label="Which row to hear" hidden>
+        <button type="button" role="radio" aria-checked="true" data-row="0">Zeros</button>
+        <button type="button" role="radio" aria-checked="false" data-row="1">Matrix</button>
+        <button type="button" role="radio" aria-checked="false" data-row="2">Random</button>
+      </div>
+      <button type="button" id="driftBtn" class="btn btn-ghost" aria-pressed="true">Pause</button>
+    </div>
+    <p class="strip-note">Same average gap in all three rows. Brackets mark neighbors closer than a quarter of that gap. Real zeros and matrix eigenvalues almost never get that close. Random points do it constantly.</p>
+  </div>
+</header>
+
+<main>
+<section class="lab" id="lab" aria-labelledby="labH">
+  <div class="wrap">
+    <h2 id="labH">Count the gaps yourself</h2>
+    <p class="intro">Line up the zeros, measure every gap between neighbors in units of the average gap, and count. Slide down to 100 zeros and the picture is a mess. Slide up and the real zeros settle onto the random-matrix curve, not the random-points one.</p>
+
+    <div class="controls">
+      <div class="ctl ctl-slider">
+        <label for="nSlider"><span class="ctl-name">Zeros to use</span> <output id="nOut" class="big-num">2,000</output></label>
+        <input type="range" id="nSlider" min="0" max="1000" value="400" aria-describedby="nWhere">
+        <div class="ticks"><span>100</span><span>1,000</span><span id="nMaxTick">100,000</span></div>
+        <p class="where" id="nWhere" aria-live="polite"></p>
+      </div>
+      <div class="ctl">
+        <span class="ctl-name" id="setLabel">Where on the critical line</span>
+        <div class="seg" id="setSeg" role="radiogroup" aria-labelledby="setLabel">
+          <button type="button" role="radio" aria-checked="true" data-set="first">First 100,000</button>
+          <button type="button" role="radio" aria-checked="false" data-set="e12">Near #10<sup>12</sup></button>
+          <button type="button" role="radio" aria-checked="false" data-set="e21">Near #10<sup>21</sup></button>
+          <button type="button" role="radio" aria-checked="false" data-set="e22">Near #10<sup>22</sup></button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-name">Compare with</span>
+        <div class="chips">
+          <label class="chip chip-gue"><input type="checkbox" id="tGue" checked><span>A sampled random matrix</span></label>
+          <label class="chip chip-poi"><input type="checkbox" id="tPoi" checked><span>Random points</span></label>
+          <label class="chip chip-thy"><input type="checkbox" id="tThy" checked><span>Theory curves</span></label>
+          <button type="button" id="resample" class="btn btn-line">Resample</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="verdict" id="verdict" aria-live="polite">Loading the zeros…</p>
+
+    <div class="charts">
+      <figure class="chart" id="fig1">
+        <figcaption>
+          <h3>Gap between neighboring zeros</h3>
+          <p>Bars count how often neighbors sit a given distance apart. The ink curve is the GUE prediction, the amber one is what random points do.</p>
+        </figcaption>
+        <div class="plot"><svg id="histSvg" role="img" aria-label="Histogram of gaps between neighboring zeta zeros"></svg></div>
+        <p class="hover" id="hover1" aria-live="off">Move over the chart to read a bin.</p>
+      </figure>
+      <figure class="chart" id="fig2">
+        <figcaption>
+          <h3>Pair correlation</h3>
+          <p>How likely is another zero at distance u from a given one? Montgomery's curve, 1 − (sin πu / πu)², drops to zero at u = 0: two zeros never sit on top of each other.</p>
+        </figcaption>
+        <div class="plot"><svg id="pairSvg" role="img" aria-label="Pair correlation of zeta zeros against Montgomery's curve"></svg></div>
+        <p class="hover" id="hover2" aria-live="off">Move over the chart to read a bin.</p>
+      </figure>
+    </div>
+
+    <div class="table-wrap">
+      <table class="cmp" id="cmp">
+        <caption>How the samples compare, using the current settings</caption>
+        <thead><tr><th scope="col">Sample</th><th scope="col">Gaps under half the average</th><th scope="col">Distance from the GUE curve <span class="sub">(lower is closer)</span></th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+    <p class="fine" id="caveat"></p>
+  </div>
+</section>
+
+<section class="story" aria-labelledby="storyH">
+  <div class="wrap story-grid">
+    <div>
+      <h2 id="storyH">The tea-time story</h2>
+      <p>Riemann's zeta function has infinitely many zeros, and the primes are encoded in where they sit. Montgomery was studying how those zeros space out along their line.</p>
+      <p>In 1972 he was visiting the Institute for Advanced Study in Princeton, and he had worked out how pairs of zeros ought to be spread, assuming the Riemann Hypothesis. Over afternoon tea he described the formula to Dyson. Dyson, who had spent years on random matrices, recognized it right away. It is the pair correlation of random-matrix eigenvalues, the same repulsion physicists see between quantum energy levels.</p>
+      <p>Nobody had a reason for the zeros of a number-theory function to behave like the levels of a nucleus. Nobody has one now.</p>
+    </div>
+    <ol class="timeline">
+      <li><span class="yr">1859</span><span>Riemann ties the zeros to the primes and guesses they all lie on one line. That guess is the Riemann Hypothesis.</span></li>
+      <li><span class="yr">1972</span><span>Montgomery's pair correlation, and the tea with Dyson.</span></li>
+      <li><span class="yr">1980s</span><span>Andrew Odlyzko computes huge numbers of zeros and finds the match holds, closer and closer the further out he goes.</span></li>
+      <li><span class="yr">1996</span><span>Rudnick and Sarnak extend Montgomery's result to groups of more than two zeros.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="honestH">
+  <div class="wrap">
+    <h2 id="honestH">This is evidence, not a proof.</h2>
+    <div class="band-cols">
+      <p>Matching a curve for a few hundred thousand zeros does not prove the Riemann Hypothesis, and it does not explain why the match happens.</p>
+      <p>Montgomery's own theorem assumes the hypothesis and only covers part of the pair correlation. The full match is a conjecture, backed by numerical work like Odlyzko's. At low heights the real zeros are a little more rigid than GUE predicts, and the gap closes as you climb. Try the 10<sup>21</sup> setting.</p>
+    </div>
+  </div>
+</section>
+
+<section class="method" id="method" aria-labelledby="methodH">
+  <div class="wrap method-grid">
+    <h2 id="methodH">Data and method</h2>
+    <dl>
+      <dt>Real zeros</dt>
+      <dd>Andrew Odlyzko's published tables. The first 100,000 zeros, accurate to 3×10<sup>-9</sup>, and three blocks of 10,000 zeros each starting just after number 10<sup>12</sup>, 10<sup>21</sup> and 10<sup>22</sup>. That is 130,000 real zeros in total. <a href="https://www-users.cse.umn.edu/~odlyzko/zeta_tables/index.html">Tables of zeros of the Riemann zeta function</a>. I spot-checked 35 of them against mpmath's zetazero. They agree to better than 10<sup>-9</sup>.</dd>
+      <dt>Unfolding</dt>
+      <dd>Zeros get denser as you go up. To compare them fairly, every gap is divided by the local average gap, log(t / 2π) / 2π. For the first table the page uses the smooth zero count θ(t)/π + 1. Afterwards the average gap is exactly 1.</dd>
+      <dt>Random matrix</dt>
+      <dd>A fresh GUE matrix is sampled in your browser every time, using the tridiagonal model of Dumitriu and Edelman, which has exactly the eigenvalue law of a full complex Hermitian matrix. Eigenvalues come from an implicit QL sweep. The middle 60% are unfolded with the semicircle law. The sample is capped at a 10,000 × 10,000 matrix, about 6,000 gaps.</dd>
+      <dt>Random points</dt>
+      <dd>Uniform random points on a line, sorted. Their gaps follow e<sup>-s</sup>.</dd>
+      <dt>Theory curves</dt>
+      <dd>GUE gap curve is the Wigner surmise, (32/π²) s² e<sup>-4s²/π</sup>, which is within about 1% of the exact answer. Pair correlation is Montgomery's 1 − (sin πu / πu)².</dd>
+      <dt>Sources</dt>
+      <dd>
+        H. L. Montgomery, <a href="https://www.ams.org/books/pspum/024/">The pair correlation of zeros of the zeta function</a> (1973).<br>
+        A. M. Odlyzko, <a href="https://doi.org/10.1090/S0025-5718-1987-0866115-0">On the distribution of spacings between zeros of the zeta function</a> (Mathematics of Computation, 1987).<br>
+        Z. Rudnick and P. Sarnak, Zeros of principal L-functions and random matrix theory (Duke Math. J., 1996).<br>
+        <a href="https://github.com/FibonacciAi/zeta-spacing">Code and packed data on GitHub</a>
+      </dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Made with real data and a lot of tea.</span>
+    <a href="https://sevenfourone.studio">sevenfourone.studio</a>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

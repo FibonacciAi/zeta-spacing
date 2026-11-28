@@ -1,0 +1,44 @@
+{
+ "first": {
+  "first": 14.13472514,
+  "n": 100000,
+  "kind": "absolute",
+  "label": "Zeros 1 to 100,000",
+  "file": "first.bin",
+  "source": "Odlyzko, first 100,000 zeros, accurate to 3e-9",
+  "url": "https://www-users.cse.umn.edu/~odlyzko/zeta_tables/zeros1"
+ },
+ "e12": {
+  "first": 1.84752313,
+  "n": 10000,
+  "kind": "offset",
+  "base": "267653395647",
+  "label": "Zeros near number 10^12",
+  "file": "e12.bin",
+  "k": "10^12",
+  "source": "Odlyzko, zeros number 10^12+1 through 10^12+10^4",
+  "url": "https://www-users.cse.umn.edu/~odlyzko/zeta_tables/zeros3"
+ },
+ "e21": {
+  "first": 538.49806962,
+  "n": 10000,
+  "kind": "offset",
+  "base": "144176897509546973000",
+  "label": "Zeros near number 10^21",
+  "file": "e21.bin",
+  "k": "10^21",
+  "source": "Odlyzko, zeros number 10^21+1 through 10^21+10^4",
+  "url": "https://www-users.cse.umn.edu/~odlyzko/zeta_tables/zeros4"
+ },
+ "e22": {
+  "first": 8226.68016095,
+  "n": 10000,
+  "kind": "offset",
+  "base": "1370919909931995300000",
+  "label": "Zeros near number 10^22",
+  "file": "e22.bin",
+  "k": "10^22",
+  "source": "Odlyzko, zeros number 10^22+1 through 10^22+10^4",
+  "url": "https://www-users.cse.umn.edu/~odlyzko/zeta_tables/zeros5"
+ }
+}
